@@ -26,19 +26,18 @@
 
   <!-- Header -->
   <header class="bg-white">
-    <div class="px-4 pt-4 pb-3 flex items-center gap-3">
-      <div class="w-16 h-16 rounded-full bg-red-50 border-2 border-red-600 overflow-hidden flex items-center justify-center shrink-0">
-        <!-- Coloque seu logo em ./assets/logo.png (se não existir, aparece o ícone) -->
-        <img src="./assets/logo.png" alt="Logo" class="w-full h-full object-cover" onerror="this.remove();this.parentNode.innerHTML='<span class=&quot;text-3xl&quot;>🍕</span>'">
+    <!-- Fundo da hero: ./assets/bg-pizza.webp (padrão repetido) -->
+    <div class="px-4 pt-5 pb-4 flex flex-col items-center text-center gap-2" style="background:#FFF8E7 url('./assets/bg-pizza.webp') center/380px repeat">
+      <!-- Logo em ./assets/logo.png (se não existir, aparece o ícone) -->
+      <div class="w-40 h-40 rounded-full bg-black border-4 border-red-600 shadow-md overflow-hidden flex items-center justify-center">
+        <img src="./assets/logo.png" alt="Pizzaria Outro Sabor" class="w-[68%] h-[68%] object-contain" onerror="this.outerHTML='<span class=&quot;text-6xl&quot;>🍕</span>'">
       </div>
-      <div class="min-w-0">
-        <h1 id="nomePizzaria" class="text-xl font-extrabold text-slate-900 leading-tight"></h1>
-        <p class="text-xs text-red-600 font-semibold">O verdadeiro sabor da pizza! • Massa artesanal</p>
-        <span class="mt-1 inline-flex items-center gap-1.5 bg-green-50 text-green-700 text-[11px] font-semibold rounded-full px-2.5 py-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-          <span id="statusTxt"></span>
-        </span>
-      </div>
+      <h1 id="nomePizzaria" class="sr-only"></h1>
+      <p class="text-xs text-red-700 font-bold bg-white/90 rounded-full px-3 py-1">O verdadeiro sabor da pizza! • Massa artesanal</p>
+      <span class="inline-flex items-center gap-1.5 bg-white text-green-700 shadow-sm text-[11px] font-semibold rounded-full px-2.5 py-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+        <span id="statusTxt"></span>
+      </span>
     </div>
     <nav id="catNav" class="sticky top-0 z-30 bg-white border-t border-b border-slate-100 flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5"></nav>
   </header>
@@ -217,13 +216,22 @@ const MENU_DATA = {
   ]
 };
 
-/* Mensagens prontas do dono (modo demonstração). {nome} e {pix} são substituídos. */
-const MENSAGENS_DONO = [
-  { titulo:"1) Confirmar pedido + Pix + tempo de preparo",
-    texto:"Olá, {nome}! 😊 Seu pedido foi *confirmado* ✅\n\n🔥 Tempo de preparo: *40 a 50 minutos*.\n\n💳 Para pagamento via Pix, use a chave:\n*{pix}*\n(Favor enviar o comprovante por aqui)\n\nObrigado por escolher a Outro Sabor! 🍕" },
-  { titulo:"2) Avisar que saiu para entrega",
-    texto:"{nome}, boa notícia! 🛵 Seu pedido *saiu para entrega* e chega em poucos minutos.\n\nQualquer dúvida é só chamar. Bom apetite! 🍕" }
-];
+/* Respostas do dono (modo demonstração). O painel preenche {nome}, {pix}, {itens}, {total} etc. a partir do pedido recebido. */
+const TEMPO_PREPARO = "40 a 50 minutos";
+const MSG_CONFIRMAR = `Olá, {nome}! 😊 Seu pedido foi *confirmado* ✅
+
+📋 *Resumo do pedido:*
+{itens}
+
+💵 *Total:* {total}
+{entrega}
+
+🔥 Tempo de preparo: *{tempo}*.
+
+{pagamento}
+
+Obrigado por escolher a Outro Sabor! 🍕`;
+const MSG_SAIU = `{nome}, boa notícia! 🛵 Seu pedido *saiu para entrega* e chega em poucos minutos.\n\nQualquer dúvida é só chamar. Bom apetite! 🍕`;
 
 /* =====================================================================
    ESTADO + HELPERS
@@ -238,7 +246,7 @@ const $ = id => document.getElementById(id);
 const brl = v => "R$ " + v.toFixed(2).replace(".", ",");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icons = () => lucide.createIcons();
-function openModal(id){ $(id).classList.remove("hidden"); document.body.style.overflow="hidden"; if(id==="cartModal") renderCart(); icons(); }
+function openModal(id){ $(id).classList.remove("hidden"); document.body.style.overflow="hidden"; if(id==="cartModal") renderCart(); if(id==="demoModal") renderDemo(); icons(); }
 function closeModal(id){ $(id).classList.add("hidden"); if(["pizzaModal","cartModal","demoModal"].every(m=>$(m).classList.contains("hidden"))) document.body.style.overflow=""; }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.add("hidden"),2200); }
 
@@ -447,24 +455,86 @@ function enviarWhatsApp(){
   L.push(`💵 *TOTAL A PAGAR:* ${brl(subtotal()+taxa())}`, `💳 *Pagamento:* ${pagTxt}`);
 
   // encodeURIComponent converte quebras de linha em %0A e preserva *negrito*
-  window.open(`https://wa.me/${WHATSAPP_PIZZARIA}?text=${encodeURIComponent(L.join("\n"))}`, "_blank");
+  const texto = L.join("\n");
+  try{ localStorage.setItem("ultimoPedido", texto); }catch(e){}   // usado pelo painel de demonstração
+  window.open(`https://wa.me/${WHATSAPP_PIZZARIA}?text=${encodeURIComponent(texto)}`, "_blank");
 }
 
 /* =====================================================================
    MODO DEMONSTRAÇÃO — mensagens do dono
    ===================================================================== */
-function renderDemo(){
-  const nome = "Maria";
-  $("demoBody").innerHTML = MENSAGENS_DONO.map((m,i)=>{
-    const txt = m.texto.replaceAll("{nome}",nome).replaceAll("{pix}",CHAVE_PIX);
-    return `<div><p class="text-sm font-bold mb-1">${esc(m.titulo)}</p>
-      <div class="bg-[#DCF8C6] rounded-2xl rounded-tr-sm p-3 text-sm whitespace-pre-line text-slate-800">${esc(txt)}</div>
-      <button onclick="copyMsg(${i})" class="mt-1.5 text-xs font-semibold text-red-600 flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar mensagem</button></div>`;}).join("")
-    + `<p class="text-[11px] text-slate-500">Dica: salve essas frases como "Respostas rápidas" no WhatsApp Business.</p>`;
+const PEDIDO_EXEMPLO = `🍕 *NOVO PEDIDO - POR PIZZARIA OUTRO SABOR*
+
+👤 *Cliente:* Maria
+🛵 *Tipo:* Entrega
+📍 *Endereço:* Praia Grande (Ref: ao lado da igreja azul)
+
+📋 *ITENS DO PEDIDO:*
+• 1x Pizza Grande (Meia Calabresa / Meia Frango com Catupiry) - R$ 65,00
+   ↳ Borda: Catupiry (+R$ 10,00)
+   ↳ Obs: Sem cebola
+• 1x Coca-Cola 2L - R$ 14,00
+
+💰 *Subtotal:* R$ 79,00
+🛵 *Taxa de Entrega:* R$ 5,00
+💵 *TOTAL A PAGAR:* R$ 84,00
+💳 *Pagamento:* Pix`.replace("POR ","");
+
+let respostaAtual = "";
+const pega = (txt,re) => { const m = txt.match(re); return m ? m[1].trim() : ""; };
+
+// Lê o pedido recebido e monta a mensagem de confirmação com os dados do cliente
+function montarMsg(modelo, pedido){
+  const nome = pega(pedido,/Cliente:\*\s*(.+)/) || "cliente";
+  const tipoP = pega(pedido,/Tipo:\*\s*(.+)/);
+  const end = pega(pedido,/Endere[çc]o:\*\s*(.+)/);
+  const total = pega(pedido,/TOTAL A PAGAR:\*\s*(.+)/);
+  const pag = pega(pedido,/Pagamento:\*\s*(.+)/);
+  const itens = pega(pedido,/ITENS DO PEDIDO:\*\n([\s\S]*?)\n\n💰/) || "-";
+  const entrega = /^Entrega/i.test(tipoP) ? `🛵 *Entrega em:* ${end}` : "🏪 *Retirada no balcão*";
+  let pagamento;
+  if(/^Pix/i.test(pag)) pagamento = `💳 Para pagamento via Pix, use a chave:\n*${CHAVE_PIX}*\n(Favor enviar o comprovante por aqui)`;
+  else if(/^Dinheiro/i.test(pag)) pagamento = `💵 Pagamento em dinheiro na ${/^Entrega/i.test(tipoP)?"entrega":"retirada"}.` + (/Troco para/i.test(pag)?` (${pag.split(" - ")[1]})`:"");
+  else pagamento = `💳 Pagamento no cartão (maquininha) na ${/^Entrega/i.test(tipoP)?"entrega":"retirada"}.`;
+  return modelo.replaceAll("{nome}",nome).replaceAll("{itens}",itens).replaceAll("{total}",total)
+    .replaceAll("{entrega}",entrega).replaceAll("{tempo}",TEMPO_PREPARO).replaceAll("{pagamento}",pagamento).replaceAll("{pix}",CHAVE_PIX);
 }
-function copyMsg(i){
-  const txt = MENSAGENS_DONO[i].texto.replaceAll("{nome}","cliente").replaceAll("{pix}",CHAVE_PIX);
-  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Mensagem copiada!")).catch(()=>toast("Não foi possível copiar"));
+
+function renderDemo(){
+  let ultimo = ""; try{ ultimo = localStorage.getItem("ultimoPedido")||""; }catch(e){}
+  const usaReal = !!ultimo;
+  $("demoBody").innerHTML = `
+    <div>
+      <p class="text-sm font-bold mb-1">1) Pedido que chegou no WhatsApp do dono</p>
+      <p class="text-[11px] text-slate-500 mb-1">${usaReal?"Último pedido feito neste aparelho.":"Pedido de exemplo (faça um pedido no app e ele aparece aqui)."} Pode colar outro pedido.</p>
+      <textarea id="dPedido" rows="8" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-red-500">${esc(ultimo||PEDIDO_EXEMPLO)}</textarea>
+    </div>
+    <div>
+      <p class="text-sm font-bold mb-1">2) Resposta do dono</p>
+      <div id="dChat" class="bg-[#E5DDD5] rounded-2xl p-3 space-y-2 min-h-[70px]"><p class="text-[11px] text-slate-500 text-center">Digite <b>ok</b> para confirmar o pedido ou <b>saiu</b> para avisar a entrega.</p></div>
+      <div class="flex gap-2 mt-2">
+        <input id="dIn" placeholder='Digite "ok" e envie' onkeydown="if(event.key==='Enter')dEnviar()" class="flex-1 border border-slate-200 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+        <button onclick="dEnviar()" class="bg-green-600 text-white rounded-full w-11 h-11 flex items-center justify-center"><i data-lucide="send" class="w-4 h-4"></i></button>
+      </div>
+      <button id="dCopiar" onclick="copiarResposta()" class="hidden mt-2 text-xs font-semibold text-red-600 items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar resposta para colar no WhatsApp</button>
+    </div>
+    <p class="text-[11px] text-slate-500">No WhatsApp Business as "Respostas rápidas" (ex.: /ok) são texto fixo e não preenchem o nome do cliente sozinhas. Neste painel o nome e os dados saem automaticamente do pedido; o dono só copia e cola.</p>`;
+  icons();
+}
+function dEnviar(){
+  const inp=$("dIn"), cmd=inp.value.trim().toLowerCase(); if(!cmd) return;
+  const chat=$("dChat"), bolha=(t,cls)=>`<div class="${cls} rounded-2xl px-3 py-2 text-sm whitespace-pre-line max-w-[90%] shadow-sm">${esc(t)}</div>`;
+  const pedido=$("dPedido").value;
+  let resp="";
+  if(cmd==="ok") resp = montarMsg(MSG_CONFIRMAR,pedido);
+  else if(cmd==="saiu") resp = montarMsg(MSG_SAIU,pedido);
+  chat.querySelector("p")?.remove();
+  if(resp){ respostaAtual=resp; chat.insertAdjacentHTML("beforeend", `<div class="flex justify-end">${bolha(resp,"bg-[#DCF8C6] text-slate-800")}</div>`); $("dCopiar").classList.remove("hidden"); $("dCopiar").classList.add("flex"); }
+  else chat.insertAdjacentHTML("beforeend", `<p class="text-[11px] text-slate-600 text-center">Comando não reconhecido. Use "ok" ou "saiu".</p>`);
+  inp.value=""; chat.scrollIntoView({block:"nearest"});
+}
+function copiarResposta(){
+  (navigator.clipboard?navigator.clipboard.writeText(respostaAtual):Promise.reject()).then(()=>toast("Resposta copiada!")).catch(()=>toast("Não foi possível copiar"));
 }
 
 /* INIT */
