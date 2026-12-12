@@ -1,0 +1,21 @@
+# Arquivos temporários / sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+
+# Editor
+.vscode/
+.idea/
+
+# Dependências / builds (não usados neste projeto)
+node_modules/
+dist/
+
+# Imagem bruta do cardápio (não é usada no site)
+cardapio.jpg
+cardapio.jpeg
+cardapio.png
+cardapio.webp
