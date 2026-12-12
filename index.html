@@ -128,6 +128,7 @@
             <button data-pg="Cartão" onclick="setPag('Cartão')" class="pg border rounded-xl py-2.5 text-xs font-medium">Cartão (maquininha)</button>
             <button data-pg="Dinheiro" onclick="setPag('Dinheiro')" class="pg border rounded-xl py-2.5 text-xs font-medium">Dinheiro</button>
           </div>
+          <p id="pgInfo" class="hidden mt-2 text-xs rounded-xl px-3 py-2"></p>
           <input id="fTroco" placeholder="Precisa de troco para quanto? (ex: 100)" inputmode="decimal" class="hidden mt-2 w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
         </div>
       </div>
@@ -411,12 +412,19 @@ function setTipo(t){
   $("tpEntrega").className   = "border rounded-xl py-2.5 text-sm font-medium flex items-center justify-center gap-1.5 " + (t==="Entrega"?"chip-on":"border-slate-200 text-slate-700");
   $("tpRetirada").className  = "border rounded-xl py-2.5 text-sm font-medium flex items-center justify-center gap-1.5 " + (t==="Retirada"?"chip-on":"border-slate-200 text-slate-700");
   $("boxEndereco").classList.toggle("hidden", t!=="Entrega");
+  if(pagamento) setPag(pagamento);
   updateTotals();
 }
 function setPag(p){
   pagamento=p;
   document.querySelectorAll(".pg").forEach(b=>{ const on=b.dataset.pg===p; b.classList.toggle("chip-on",on); b.classList.toggle("border-slate-200",!on); });
   $("fTroco").classList.toggle("hidden", p!=="Dinheiro");
+  const info=$("pgInfo"), ent = tipo==="Entrega"?"entrega":"retirada";
+  const txt = { "Pix":"📲 Depois de enviar o pedido, mande o comprovante do Pix na conversa. O pedido só entra em preparo após o comprovante.",
+                "Cartão":`💳 Você paga na maquininha no momento da ${ent}.`,
+                "Dinheiro":`💵 Você paga em dinheiro na ${ent}. Informe abaixo se precisa de troco.` }[p];
+  info.classList.toggle("hidden", !txt); info.textContent = txt||"";
+  info.className = "mt-2 text-xs rounded-xl px-3 py-2 " + (p==="Pix"?"bg-amber-50 text-amber-800":"bg-slate-100 text-slate-700") + (txt?"":" hidden");
 }
 
 /* =====================================================================
@@ -460,6 +468,7 @@ function enviarWhatsApp(){
   L.push("", `💰 *Subtotal:* ${brl(subtotal())}`);
   if(tipo==="Entrega") L.push(`🛵 *Taxa de Entrega:* ${brl(taxa())}`);
   L.push(`💵 *TOTAL A PAGAR:* ${brl(subtotal()+taxa())}`, `💳 *Pagamento:* ${pagTxt}`);
+  if(pagamento==="Pix") L.push("", "📲 Vou enviar o comprovante do Pix por aqui. Sei que o pedido só entra em preparo após o comprovante.");
 
   // encodeURIComponent converte quebras de linha em %0A e preserva *negrito*
   const texto = L.join("\n");
@@ -499,10 +508,11 @@ function montarMsg(modelo, pedido){
   const pag = pega(pedido,/Pagamento:\*\s*(.+)/);
   const itens = pega(pedido,/ITENS DO PEDIDO:\*\n([\s\S]*?)\n\n💰/) || "-";
   const entrega = /^Entrega/i.test(tipoP) ? `🛵 *Entrega em:* ${end}` : "🏪 *Retirada no balcão*";
+  const quando = /^Entrega/i.test(tipoP) ? "entrega" : "retirada";
   let pagamento;
-  if(/^Pix/i.test(pag)) pagamento = `💳 Para pagamento via Pix, use a chave:\n*${CHAVE_PIX}*\n(Favor enviar o comprovante por aqui)`;
-  else if(/^Dinheiro/i.test(pag)) pagamento = `💵 Pagamento em dinheiro na ${/^Entrega/i.test(tipoP)?"entrega":"retirada"}.` + (/Troco para/i.test(pag)?` (${pag.split(" - ")[1]})`:"");
-  else pagamento = `💳 Pagamento no cartão (maquininha) na ${/^Entrega/i.test(tipoP)?"entrega":"retirada"}.`;
+  if(/^Pix/i.test(pag)) pagamento = `💳 Pagamento via *Pix*. Chave:\n*${CHAVE_PIX}*\n\n⚠️ *Envie o comprovante por aqui.* Seu pedido só entra em preparo depois que recebermos o comprovante.`;
+  else if(/^Dinheiro/i.test(pag)) pagamento = `💵 Pagamento em *dinheiro* na ${quando}.\n` + (pag.split(" - ")[1] ? `🪙 ${pag.split(" - ")[1]}.` : "");
+  else pagamento = `💳 Pagamento na *maquininha* no momento da ${quando}. Não precisa enviar comprovante.`;
   return modelo.replaceAll("{nome}",nome).replaceAll("{itens}",itens).replaceAll("{total}",total)
     .replaceAll("{entrega}",entrega).replaceAll("{tempo}",TEMPO_PREPARO).replaceAll("{pagamento}",pagamento).replaceAll("{pix}",CHAVE_PIX);
 }
