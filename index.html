@@ -27,17 +27,17 @@
   <!-- Header -->
   <header class="bg-white">
     <!-- Fundo da hero: ./assets/bg-pizza.webp (padrão repetido) -->
-    <div class="px-4 pt-5 pb-4 flex flex-col items-center text-center gap-2" style="background:#FFF8E7 url('./assets/bg-pizza.webp') center/380px repeat">
+    <div class="px-3 py-3 flex flex-row items-center gap-3" style="background:#FFF8E7 url('./assets/bg-pizza.webp') center/380px repeat">
       <!-- Logo em ./assets/logo.png (se não existir, aparece o ícone) -->
-      <div class="w-40 h-40 rounded-full bg-black border-4 border-red-600 shadow-md overflow-hidden flex items-center justify-center">
+      <div class="w-20 h-20 shrink-0 rounded-full bg-black border-2 border-red-600 shadow-md overflow-hidden flex items-center justify-center">
         <img src="./assets/logo.png" alt="Pizzaria Outro Sabor" class="w-[68%] h-[68%] object-contain" onerror="this.outerHTML='<span class=&quot;text-6xl&quot;>🍕</span>'">
       </div>
       <h1 id="nomePizzaria" class="sr-only"></h1>
-      <p class="text-xs text-red-700 font-bold bg-white/90 rounded-full px-3 py-1">O verdadeiro sabor da pizza! • Massa artesanal</p>
+      <div class="flex flex-col items-start gap-1.5 min-w-0"><p class="text-[11px] leading-tight text-red-700 font-bold bg-white/90 rounded-full px-2.5 py-1">O verdadeiro sabor da pizza! • Massa artesanal</p>
       <span class="inline-flex items-center gap-1.5 bg-white text-green-700 shadow-sm text-[11px] font-semibold rounded-full px-2.5 py-1">
         <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
         <span id="statusTxt"></span>
-      </span>
+      </span></div>
     </div>
     <nav id="catNav" class="sticky top-0 z-30 bg-white border-t border-b border-slate-100 flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5"></nav>
   </header>
