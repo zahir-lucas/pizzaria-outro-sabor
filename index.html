@@ -18,6 +18,9 @@
 <body>
 <div id="app" class="relative mx-auto min-h-screen w-full max-w-[480px] bg-[#F8FAFC] shadow-2xl pb-28">
 
+  <!-- Desenho de fundo (./assets/bg-fundo.webp): fixo na tela, só para dar contraste atrás dos cards -->
+  <div aria-hidden="true" class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-screen pointer-events-none z-0 opacity-60" style="background:url('./assets/bg-fundo.webp') center/100% 100% no-repeat"></div>
+
   <!-- Barra do modo demonstração -->
   <div class="bg-slate-900 text-slate-200 text-xs flex items-center justify-between px-3 py-1.5">
     <span class="flex items-center gap-1"><i data-lucide="presentation" class="w-3.5 h-3.5"></i> Modo Demonstração</span>
@@ -25,7 +28,7 @@
   </div>
 
   <!-- Header -->
-  <header class="bg-white">
+  <header class="bg-white relative z-[1]">
     <!-- Fundo da hero: ./assets/bg-pizza.webp (padrão repetido) -->
     <div class="px-3 py-3 flex flex-row items-center gap-3" style="background:#FFF8E7 url('./assets/bg-pizza.webp') center/380px repeat">
       <!-- Logo em ./assets/logo.png (se não existir, aparece o ícone) -->
@@ -42,7 +45,7 @@
     <nav id="catNav" class="sticky top-0 z-30 bg-white border-t border-b border-slate-100 flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5"></nav>
   </header>
 
-  <main class="px-4 pt-4 space-y-8">
+  <main class="px-4 pt-4 space-y-8 relative z-[1]">
     <!-- Tamanhos / info -->
     <section id="infoTamanhos" class="bg-white rounded-2xl shadow-sm p-3 text-xs text-slate-600 grid grid-cols-3 gap-2 text-center"></section>
 
