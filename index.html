@@ -321,14 +321,18 @@ function renderPizzaModal(){
   $("pmTitulo").textContent = p.nome; $("pmDesc").textContent = p.desc;
   const opt = (on,label,sub,fn)=>`<button onclick="${fn}" class="w-full flex items-center justify-between border rounded-xl px-3 py-2.5 text-sm ${on?'border-red-600 bg-red-50 text-red-700 font-semibold':'border-slate-200 text-slate-700'}"><span>${label}</span><span class="text-xs">${sub}</span></button>`;
 
-  let h = `<section id="pm-tamanho"><p class="text-sm font-bold mb-2">Tamanho</p><div class="space-y-2">` +
+  // Tamanho em botões: Pequena = 1 sabor | Grande/Família = abre meia a meia (2 sabores)
+  const dois = pm.size!=="P";
+  let h = `<section id="pm-tamanho"><p class="text-sm font-bold mb-2">Tamanho</p><div class="grid grid-cols-3 gap-2">` +
     SIZE_KEYS.map(k=>{const t=MENU_DATA.tamanhos[k];
-      const price = (pm.halves===2&&pm.second)? null : p.prices[k];
-      return opt(pm.size===k,`${t.nome} <span class="text-xs font-normal text-slate-500">(${t.fatias} fatias)</span>`, price!==null?brl(price):"",`pmSet('size','${k}','pm-sabores')`)}).join("") + `</div></section>`;
+      return `<button onclick="pmSize('${k}')" class="border rounded-xl py-2.5 px-1 text-center ${pm.size===k?'border-red-600 bg-red-50 text-red-700':'border-slate-200 text-slate-700'}">
+        <span class="block text-sm font-bold">${t.nome}</span><span class="block text-[11px] text-slate-500">${t.fatias} fatias</span>
+        <span class="block text-xs font-semibold mt-0.5">${brl(p.prices[k])}</span></button>`}).join("") + `</div></section>`;
 
-  h += `<section id="pm-sabores"><p class="text-sm font-bold mb-2">Quantidade de sabores</p><div class="grid grid-cols-2 gap-2">
-    ${opt(pm.halves===1,"1 Sabor","","pmHalves(1)")}${opt(pm.halves===2,"2 Sabores (meia a meia)","","pmHalves(2)")}</div>
-    ${pm.halves===2?`<p class="text-[11px] text-slate-500 mt-1">Valor da pizza: ${REGRA_MEIA==="media"?"média dos dois sabores":"cobrado pelo sabor mais caro"}.</p>
+  h += `<section id="pm-sabores"><p class="text-sm font-bold mb-2">Sabores</p>
+    ${dois?`<div class="grid grid-cols-2 gap-2">${opt(pm.halves===1,"1 Sabor","","pmHalves(1)")}${opt(pm.halves===2,"2 Sabores (meia a meia)","","pmHalves(2)")}</div>`
+          :`<p class="text-sm text-slate-600 bg-slate-100 rounded-xl px-3 py-2.5">Pizza Pequena: <b>1 sabor</b> (${esc(p.nome)})</p>`}
+    ${dois&&pm.halves===2?`<p class="text-[11px] text-slate-500 mt-1">Valor da pizza: ${REGRA_MEIA==="media"?"média dos dois sabores":"cobrado pelo sabor mais caro"}.</p>
     <p id="pm-segundo" class="text-sm font-semibold mt-3 mb-2">Escolha a outra metade</p><div class="space-y-1.5 max-h-52 overflow-y-auto">
     ${MENU_DATA.pizzas.filter(x=>x.id!==pm.first).map(x=>opt(pm.second===x.id,esc(x.nome),brl(x.prices[pm.size]),`pmSet('second','${x.id}','pm-borda')`)).join("")}</div>`:""}</section>`;
 
@@ -353,6 +357,11 @@ function pmGo(id){ setTimeout(()=>{ const e=$(id); if(!e) return; e.scrollIntoVi
   e.style.transition="box-shadow .3s"; e.style.borderRadius="12px"; e.style.boxShadow="0 0 0 4px #FCA5A5";
   setTimeout(()=>{ e.style.boxShadow="none"; },900); },60); }
 function pmSet(k,v,next){ pm[k]=v; renderPizzaModal(); if(next) pmGo(next); }
+function pmSize(k){
+  pm.size=k;
+  if(k==="P"){ pm.halves=1; pm.second=null; renderPizzaModal(); pmGo("pm-borda"); }   // Pequena: 1 sabor → borda
+  else { pm.halves=2; renderPizzaModal(); pmGo("pm-segundo"); }                      // Grande/Família: abre 2 sabores
+}
 function pmHalves(n){ pm.halves=n; if(n===1) pm.second=null; renderPizzaModal(); pmGo(n===1?'pm-borda':'pm-segundo'); }
 function pmExtra(d){ pm.extras=Math.max(0,pm.extras+d); renderPizzaModal(); }
 function pmQtd(d){ pm.qty=Math.max(1,pm.qty+d); $("pmQtd").textContent=pm.qty; updatePmTotal(); }
