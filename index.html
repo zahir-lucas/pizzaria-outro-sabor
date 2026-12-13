@@ -16,6 +16,8 @@
   .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}
   .sheet { animation: up .25s ease-out } @keyframes up { from{transform:translateY(40px);opacity:.4} to{transform:none;opacity:1} }
   .chip-on { background:#DC2626; color:#fff; border-color:#DC2626 }
+  /* Evita o zoom automático do iOS/Android ao focar em campos: eles exigem fonte >= 16px */
+  input, textarea, select { font-size:16px !important; }
   .num { font-variant-numeric: tabular-nums; }
   .titulo { font-variation-settings:"opsz" 96; letter-spacing:-.02em; }
   button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #DC2626; outline-offset:2px; }
