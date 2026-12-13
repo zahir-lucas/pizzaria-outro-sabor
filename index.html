@@ -16,10 +16,8 @@
 </style>
 </head>
 <body>
-<div id="app" class="relative mx-auto min-h-screen w-full max-w-[480px] bg-[#F8FAFC] shadow-2xl pb-28">
-
-  <!-- Desenho de fundo (./assets/bg-fundo.webp): fixo na tela, só para dar contraste atrás dos cards -->
-  <div aria-hidden="true" class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-screen pointer-events-none z-0 opacity-60" style="background:url('./assets/bg-fundo.webp') center/100% 100% no-repeat"></div>
+<!-- Fundo do app: padrão de pizzas ./assets/bg-padrao.jpg (repete); troque o tamanho em "background-size" -->
+<div id="app" class="relative mx-auto min-h-screen w-full max-w-[480px] bg-[#F8FAFC] shadow-2xl pb-28" style="background-image:url('./assets/bg-padrao.jpg');background-size:340px auto;background-repeat:repeat">
 
   <!-- Barra do modo demonstração -->
   <div class="bg-slate-900 text-slate-200 text-xs flex items-center justify-between px-3 py-1.5">
