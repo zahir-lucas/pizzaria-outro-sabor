@@ -7,12 +7,19 @@
 <title>Pizzaria Outro Sabor • Cardápio Digital</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <style>
   html { scroll-behavior: smooth; scroll-padding-top: 130px; }
-  body { background:#E2E8F0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background:#E2E8F0; font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#3B2418; -webkit-tap-highlight-color: transparent; }
   .no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}
   .sheet { animation: up .25s ease-out } @keyframes up { from{transform:translateY(40px);opacity:.4} to{transform:none;opacity:1} }
   .chip-on { background:#DC2626; color:#fff; border-color:#DC2626 }
+  .num { font-variant-numeric: tabular-nums; }
+  .titulo { font-variation-settings:"opsz" 96; letter-spacing:-.02em; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #DC2626; outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .sheet{animation:none} *{transition:none!important} }
 </style>
 </head>
 <body>
@@ -44,17 +51,14 @@
   </header>
 
   <main class="px-4 pt-4 space-y-8 relative z-[1]">
-    <!-- Tamanhos / info -->
-    <section id="infoTamanhos" class="bg-white rounded-2xl shadow-sm p-3 text-xs text-slate-600 grid grid-cols-3 gap-2 text-center"></section>
-
     <section id="secPizzas">
-      <h2 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2"><i data-lucide="pizza" class="w-5 h-5 text-red-600"></i> Pizzas</h2>
-      <div id="listaPizzas" class="space-y-3"></div>
+      <h2 class="titulo text-3xl font-extrabold mb-1">Pizzas</h2><p class="text-sm font-medium text-[#3B2418] mb-3">Massa artesanal. Toque no sabor para montar a sua.</p>
+      <div id="listaPizzas"></div>
     </section>
 
     <section id="secBebidas">
-      <h2 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2"><i data-lucide="cup-soda" class="w-5 h-5 text-red-600"></i> Bebidas</h2>
-      <div id="listaBebidas" class="space-y-3"></div>
+      <h2 class="titulo text-3xl font-extrabold mb-3">Bebidas</h2>
+      <div id="listaBebidas"></div>
     </section>
 
     <footer class="text-center text-xs text-slate-500 pb-4 space-y-1">
@@ -263,28 +267,32 @@ function renderMenu(){
   $("catNav").innerHTML = [["secPizzas","Pizzas"],["secBebidas","Bebidas"]]
     .map(([id,n])=>`<a href="#${id}" class="shrink-0 border border-slate-200 rounded-full px-4 py-1.5 text-sm font-medium text-slate-700">${n}</a>`).join("");
 
-  $("infoTamanhos").innerHTML = SIZE_KEYS.map(k=>{const t=MENU_DATA.tamanhos[k];
-    return `<div><b class="text-red-600">${k}</b> · ${t.nome}<br>${t.fatias} fatias</div>`}).join("");
-
-  $("listaPizzas").innerHTML = MENU_DATA.pizzas.map(p=>`
-    <button onclick="openPizza('${p.id}')" class="w-full text-left bg-white rounded-2xl shadow-sm p-3.5 active:scale-[.99] transition">
-      <div class="flex justify-between gap-2"><h3 class="font-bold text-slate-900">${esc(p.nome)}</h3>
-        <span class="text-xs text-red-600 font-semibold shrink-0">a partir de ${brl(p.prices.P)}</span></div>
-      <p class="text-xs text-slate-500 mt-0.5">${esc(p.desc)}</p>
-      <div class="flex gap-1.5 mt-2">${SIZE_KEYS.map(k=>`<span class="text-[11px] bg-slate-100 rounded-full px-2 py-0.5 text-slate-600">${k} ${brl(p.prices[k])}</span>`).join("")}</div>
-    </button>`).join("");
+  // Folha de cardápio: nome + ingredientes à esquerda, preços P / G / F alinhados à direita
+  const num = v => Number.isInteger(v) ? v : v.toFixed(2).replace(".", ",");
+  const colunas = `<div class="grid grid-cols-3 w-[138px] shrink-0 text-center">`;
+  $("listaPizzas").innerHTML = `<div class="bg-white/95 rounded-xl shadow-sm px-4">
+    <div class="flex items-end justify-between gap-2 border-b-2 border-[#3B2418] pt-3 pb-2">
+      <span class="text-xs text-[#3B2418]/70">Preços em reais</span>
+      ${colunas}${SIZE_KEYS.map(k=>`<div><b class="block text-base leading-none">${k}</b><span class="block text-[10px] text-[#3B2418]/70 mt-0.5">${MENU_DATA.tamanhos[k].fatias} fatias</span></div>`).join("")}</div>
+    </div>
+    ${MENU_DATA.pizzas.map(p=>`
+    <button onclick="openPizza('${p.id}')" class="w-full text-left flex items-start justify-between gap-2 py-3 border-b border-dashed border-[#3B2418]/30 last:border-0 active:bg-red-50">
+      <div class="min-w-0"><h3 class="titulo text-[17px] font-bold leading-tight">${esc(p.nome)}</h3>
+        <p class="text-xs text-[#3B2418]/70 mt-0.5 leading-snug">${esc(p.desc)}</p></div>
+      ${colunas}${SIZE_KEYS.map(k=>`<span class="num text-[17px] font-bold text-red-600">${num(p.prices[k])}</span>`).join("")}</div>
+    </button>`).join("")}</div>`;
 
   renderDrinks();
 }
 function renderDrinks(){
-  $("listaBebidas").innerHTML = MENU_DATA.bebidas.map(b=>{
+  $("listaBebidas").innerHTML = `<div class="bg-white/95 rounded-xl shadow-sm px-4">` + MENU_DATA.bebidas.map(b=>{
     const q = (cart.find(i=>i.kind==="bebida"&&i.id===b.id)||{}).qty||0;
-    return `<div class="bg-white rounded-2xl shadow-sm p-3.5 flex items-center justify-between">
-      <div><h3 class="font-semibold text-slate-900 text-sm">${esc(b.nome)}</h3><p class="text-sm text-red-600 font-bold">${brl(b.preco)}</p></div>
+    return `<div class="flex items-center justify-between gap-2 py-3 border-b border-dashed border-[#3B2418]/30 last:border-0">
+      <div><h3 class="titulo font-bold">${esc(b.nome)}</h3><p class="num text-red-600 font-bold">${brl(b.preco)}</p></div>
       <div class="flex items-center gap-2">
-        ${q?`<button onclick="drink('${b.id}',-1)" class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center"><i data-lucide="minus" class="w-4 h-4"></i></button><span class="font-bold w-4 text-center">${q}</span>`:""}
-        <button onclick="drink('${b.id}',1)" class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4"></i></button>
-      </div></div>`;}).join("");
+        ${q?`<button aria-label="Tirar ${esc(b.nome)}" onclick="drink('${b.id}',-1)" class="w-9 h-9 rounded-full border border-[#3B2418]/30 flex items-center justify-center"><i data-lucide="minus" class="w-4 h-4"></i></button><span class="num font-bold w-4 text-center">${q}</span>`:""}
+        <button aria-label="Adicionar ${esc(b.nome)}" onclick="drink('${b.id}',1)" class="w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4"></i></button>
+      </div></div>`;}).join("") + `</div>`;
   icons();
 }
 function drink(id,d){
